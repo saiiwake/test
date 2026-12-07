@@ -54,11 +54,12 @@ plt.show()
 
 ### 4. My Results
 
-The scatter plot below compares animal body weight and lifespan.
+The scatter plot below compares players' **Opening Attempts (%)** and **Round Swing (%)** during the **BLAST.tv Austin Major 2025**.
 
-![Let me play](images/animal_scatter.png)
+[![Austin Major 2025 Opening Attempts vs Round Swing](images/austin_major_scatter.png)](https://saiiwake.github.io/test/)
 
-In this small practice dataset, some larger animals have longer lifespans, but the relationship is not perfect. Body size alone cannot explain all differences in lifespan.
+👉 **[點擊這裡開啟互動式數據圖表網頁 (GitHub Pages)](https://saiiwake.github.io/test/)**  
+*(移至圖表圓點上可查看各選手詳細數據與戰隊篩選)*
 
 ### 5. Three Pieces of Code I Can Explain
 
