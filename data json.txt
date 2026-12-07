@@ -1,0 +1,70 @@
+import json
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+
+# 涵蓋 Austin Major 2025 各階段可串接多個 event ID
+EVENT_PARAMS = "event=7902"
+OPENING_URL = f"https://www.hltv.org/stats/players/openingkills?{EVENT_PARAMS}"
+PLAYERS_URL = f"https://www.hltv.org/stats/players?{EVENT_PARAMS}"
+
+def get_rendered_html(page, url):
+    page.goto(url, wait_until="domcontentloaded", timeout=60000)
+    # 等待 HLTV 數據表格出現（若遇到 Cloudflare 驗證會自動等待通過）
+    page.wait_for_selector("table.stats-table tbody tr", timeout=45000)
+    return page.content()
+
+def main():
+    with sync_playwright() as p:
+        # headless=False 可在被驗證碼卡住時手動點選確認
+        browser = p.chromium.launch(headless=False)
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        )
+        page = context.new_page()
+
+        print("正在載入 Opening Kills 頁面...")
+        opening_html = get_rendered_html(page, OPENING_URL)
+        soup_open = BeautifulSoup(opening_html, "html.parser")
+
+        players = {}
+        for row in soup_open.select("table.stats-table tbody tr"):
+            cols = row.find_all("td")
+            if len(cols) < 6:
+                continue
+            a_tag = cols[0].find("a")
+            pid = a_tag["href"].split("/")[3]
+            team_img = cols[1].find("img")
+            players[pid] = {
+                "id": pid,
+                "name": a_tag.text.strip(),
+                "team": team_img["title"] if team_img else "Unknown",
+                "maps": int(cols[2].text.strip()),
+                "opening_attempts": float(cols[4].text.strip().replace("%", "")),
+                "opening_success": float(cols[5].text.strip().replace("%", ""))
+            }
+
+        print("正在載入 Round Swing 總覽頁面...")
+        players_html = get_rendered_html(page, PLAYERS_URL)
+        soup_players = BeautifulSoup(players_html, "html.parser")
+
+        for row in soup_players.select("table.stats-table tbody tr"):
+            cols = row.find_all("td")
+            a_tag = cols[0].find("a")
+            if not a_tag:
+                continue
+            pid = a_tag["href"].split("/")[3]
+            if pid in players:
+                swing_str = cols[-2].text.strip().replace("%", "").replace("+", "")
+                rating_str = cols[-1].text.strip()
+                players[pid]["round_swing"] = float(swing_str)
+                players[pid]["rating"] = float(rating_str)
+
+        browser.close()
+
+    result = [v for v in players.values() if "round_swing" in v]
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+    print(f"成功匯出 {len(result)} 筆資料至 data.json")
+
+if __name__ == "__main__":
+    main()
