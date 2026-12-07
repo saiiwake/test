@@ -1,5 +1,4 @@
-# 🧬 Amy's Python Learning Portfolio
-
+# final
 **Freshman | Bioscience Student | Python Beginner**
 
 Hello! I am Amy. I am interested in biology, animals, and learning how Python can help us understand biological data.
@@ -57,7 +56,7 @@ plt.show()
 
 The scatter plot below compares animal body weight and lifespan.
 
-![Body weight and lifespan](images/animal_scatter.png)
+![Let me play](images/animal_scatter.png)
 
 In this small practice dataset, some larger animals have longer lifespans, but the relationship is not perfect. Body size alone cannot explain all differences in lifespan.
 
